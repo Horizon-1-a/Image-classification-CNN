@@ -12,8 +12,8 @@ class CNN (nn.Module):
             nn.ReLU(),
             nn.MaxPool2d(kernel_size= 2, stride = 2), 
         )
-        with torch.no_grad:
-            flat = self.cnn(torch.tensor(1, 1, 28, 28)).numel()
+        with torch.no_grad():
+            flat = self.cnn(torch.zeros(1, 1, 28, 28)).numel()
         self.classifier = nn.Sequential(
             nn.Flatten(), 
             nn.Linear(in_features= flat, out_features= hidden_size, bias= True), 

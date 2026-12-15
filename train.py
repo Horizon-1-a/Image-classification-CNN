@@ -5,7 +5,6 @@ from src.data import get
 from src.model import CNN
 from src.engine import train_one_model, evaluate, test_phase
 import copy
-import matplotlib.pyplot as plt
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -17,6 +16,7 @@ def main():
 
     model = CNN(256).to(device)
     best_model = CNN(256).to(device)
+    best_state = dict()
     optimizer = torch.optim.SGD(model.parameters(), lr = 0.1)
     loss_fn = nn.CrossEntropyLoss()
 
@@ -44,10 +44,10 @@ def main():
             optimizer.zero_grad()
             x, y_true = x.to(device), y_true.to(device)
 
-            train_loss_epoch += train_one_model(model(x), y_true= y_true, loss_fn= loss_fn, optimizer= optimizer) * y_true.size(0)
+            z = model(x)
+            train_loss_epoch += train_one_model(z= z, y_true= y_true, loss_fn= loss_fn, optimizer= optimizer) * y_true.size(0)
             train_num += y_true.size(0)
 
-            z = model(x)
             pred = z.argmax(dim = 1)
             train_correct += (pred == y_true).sum().item()
             train_sample += y_true.size(0)
@@ -55,9 +55,10 @@ def main():
 
         #validating & saving best model
         val_acc_epoch, validate_loss = evaluate(model= model, dataloader= val_loader, loss_fn= loss_fn, device= device)
-        if val_acc > best_acc:
+        if val_acc_epoch > best_acc:
             best_acc = val_acc_epoch
-            best_model = copy.deepcopy(model.state_dict())
+            best_state = copy.deepcopy(model.state_dict())
+            best_model.load_state_dict(best_state)
 
         #saving information
         train_acc_epoch = train_correct / train_sample
@@ -68,7 +69,7 @@ def main():
         train_loss = np.append(train_loss, train_loss_epoch / train_num)
 
     torch.save(best_model.state_dict(), "best_model.pth")
-    test_acc, _= evaluate(model= best_model, dataloader= test_loader, device= device)
+    test_acc, _= evaluate(model= best_model, dataloader= test_loader, loss_fn=_, device= device)
     print(test_acc)
 
 
