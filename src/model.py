@@ -1,6 +1,5 @@
 import torch
 from torch import nn
-from data import get
 
 class CNN (nn.Module):
     def __init__(self, hidden_size):
