@@ -5,6 +5,8 @@ from src.data import get
 from src.model import CNN
 from src.engine import train_one_model, evaluate
 import copy
+from pathlib import Path
+import json
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -68,10 +70,34 @@ def main():
         val_loss = np.append(val_loss, validate_loss)
         train_loss = np.append(train_loss, train_loss_epoch / train_num)
 
-    torch.save(best_model.state_dict(), "best_model.pth")
     test_acc, _= evaluate(model= best_model, dataloader= test_loader, loss_fn=loss_fn, device= device)
     print(test_acc)
 
+
+    o_dir = Path("results/mnist_cnn")
+    o_dir.mkdir(parents= True, exist_ok= True)
+
+    history = {
+        "train_loss" : train_loss.tolist(),
+        "val_loss" : val_loss.tolist(),
+        "train_acc" : train_acc.tolist(), 
+        "val_acc" : val_acc.tolist()
+    }
+    metric = {
+        "best_val_acc" : best_acc,
+        "test_acc" : test_acc, 
+        "num_parameters" : sum(p.numel() for p in model.parameters()), 
+        "epochs" : 30, 
+        "hidden_size" : 256, 
+        "seed" : 42
+    }
+    with open(o_dir/"history.json", "w", encoding="utf-8") as f:
+        json.dump(history, f, indent= 2)
+    with open(o_dir/"metrics.json", "w", encoding="utf-8") as f:
+        json.dump(metric, f, indent= 2)
+
+    #saving model   
+    torch.save(best_model.state_dict(), "best_model.pth")
 
 
 if __name__ == "__main__":
