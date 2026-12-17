@@ -8,7 +8,7 @@ def train_one_model(z, y_true, loss_fn, optimizer):
     optimizer.step()
     return loss.item()
 
-def evaluate(model, dataloader, loss_fn, device):
+def evaluate(model, dataloader, loss_fn, device, signal = None):
     model.eval()
 
     n_correct = 0
@@ -21,6 +21,9 @@ def evaluate(model, dataloader, loss_fn, device):
     with torch.no_grad():
         for x, y in dataloader:
             x, y = x.to(device), y.to(device)  # Đưa data lên GPU
+
+            if signal is not None:
+                x = torch.roll(x, signal, dims= 3)
 
             logits = model(x)
             loss = loss_fn(logits, y)

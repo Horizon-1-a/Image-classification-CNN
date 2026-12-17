@@ -13,13 +13,13 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 def main():
     torch.manual_seed(42)
     epochs = 30
-
+    lr = 0.1
     train_loader, val_loader, test_loader = get()
 
     model = CNN(256).to(device)
     best_model = CNN(256).to(device)
     best_state = dict()
-    optimizer = torch.optim.SGD(model.parameters(), lr = 0.1)
+    optimizer = torch.optim.SGD(model.parameters(), lr = lr)
     loss_fn = nn.CrossEntropyLoss()
 
     best_acc = 0.0
@@ -88,6 +88,7 @@ def main():
         "test_acc" : test_acc, 
         "num_parameters" : sum(p.numel() for p in model.parameters()), 
         "epochs" : 30, 
+        "learning rate" : lr,
         "hidden_size" : 256, 
         "seed" : 42
     }
@@ -97,7 +98,7 @@ def main():
         json.dump(metric, f, indent= 2)
 
     #saving model   
-    torch.save(best_model.state_dict(), "best_model.pth")
+    torch.save(best_model.state_dict(), o_dir/"best_model.pth")
 
 
 if __name__ == "__main__":
