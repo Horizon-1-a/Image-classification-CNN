@@ -3,7 +3,7 @@ import torch
 from torch import nn
 from src.data import get
 from src.model import CNN
-from src.engine import train_one_model, evaluate, test_phase
+from src.engine import train_one_model, evaluate
 import copy
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -69,7 +69,7 @@ def main():
         train_loss = np.append(train_loss, train_loss_epoch / train_num)
 
     torch.save(best_model.state_dict(), "best_model.pth")
-    test_acc, _= evaluate(model= best_model, dataloader= test_loader, loss_fn=_, device= device)
+    test_acc, _= evaluate(model= best_model, dataloader= test_loader, loss_fn=loss_fn, device= device)
     print(test_acc)
 
 
